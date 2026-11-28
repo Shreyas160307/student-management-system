@@ -201,6 +201,95 @@ npm run dev
 
 ---
 
+## 🚀 Deployment Guide (GitHub + Render + Vercel)
+
+### Part 1: Push Your Code to GitHub
+
+1. Go to [GitHub.com](https://github.com) and log in.
+2. Click **New Repository** (the green button or `+` at the top right).
+3. Name your repository (e.g., `student-management-system`).
+4. Leave it **Public** (or Private) and **do not** check "Initialize with a README" (we already have one). Click **Create repository**.
+5. Copy your repository's URL (e.g. `https://github.com/your-username/student-management-system.git`).
+6. In your project root terminal (`c:\Users\yashu\OneDrive\Desktop\AWT_mini`), run:
+   ```bash
+   git branch -M main
+   git remote add origin https://github.com/<your-username>/<your-repo-name>.git
+   git push -u origin main
+   ```
+   *(Replace `<your-username>` and `<your-repo-name>` with your actual GitHub username and repository name).*
+
+---
+
+### Part 2: Set Up Free Cloud MongoDB (MongoDB Atlas)
+> ⚠️ **Important:** Your local MongoDB (`127.0.0.1:27017`) cannot be reached by Render on the internet. You need a free cloud database:
+
+1. Sign up / Log in to [MongoDB Atlas](https://www.mongodb.com/cloud/atlas).
+2. Create a free **M0 Sandbox** cluster (choose AWS or Google Cloud, free tier).
+3. Under **Security > Database Access**:
+   - Create a database user (e.g. username `admin`, password `yourpassword123`). Note down the password!
+4. Under **Security > Network Access**:
+   - Click **Add IP Address** -> Choose **Allow Access from Anywhere (`0.0.0.0/0`)** -> Confirm.
+5. Go to **Databases > Clusters** -> Click **Connect** -> Choose **Drivers** (Node.js).
+6. Copy the connection string, which looks like:
+   ```text
+   mongodb+srv://admin:<password>@cluster0.abcde.mongodb.net/student_management_db?retryWrites=true&w=majority
+   ```
+   *(Replace `<password>` with your database user's password).*
+
+---
+
+### Part 3: Deploy Backend to Render
+
+1. Go to [Render.com](https://render.com/) and sign in with GitHub.
+2. Click **New +** -> Select **Web Service**.
+3. Choose **Build and deploy from a Git repository** and connect your repository.
+4. Configure the Web Service settings:
+   - **Name:** `student-management-backend` (or your preferred name)
+   - **Region:** Closest to you (e.g., Singapore, Frankfurt, Oregon)
+   - **Branch:** `main`
+   - **Root Directory:** `backend`  *(⚠️ Important!)*
+   - **Runtime:** `Node`
+   - **Build Command:** `npm install && npm run build`
+   - **Start Command:** `npm start`
+   - **Plan Type:** `Free`
+5. Scroll down to **Environment Variables** and add the following keys:
+   - `MONGODB_URI` = `<Your MongoDB Atlas connection string from Part 2>`
+   - `JWT_SECRET` = `awt_college_project_jwt_secret_2026`
+   - `CLIENT_URL` = `*`
+6. Click **Create Web Service**.
+7. Render will build and deploy your backend. Once deployed, Render will provide a public URL (e.g., `https://student-management-backend.onrender.com`).
+8. You can verify it works by visiting: `https://your-backend.onrender.com/api/health` in your browser (you should see `{"status":"ok", ...}`).
+
+---
+
+### Part 4: Deploy Frontend to Vercel
+
+1. Go to [Vercel.com](https://vercel.com/) and sign in with GitHub.
+2. Click **Add New...** -> **Project**.
+3. Select your GitHub repository and click **Import**.
+4. In the configuration screen:
+   - **Framework Preset:** `Vite` (Vercel usually auto-detects this)
+   - **Root Directory:** Click `Edit` and select `frontend` *(⚠️ Important!)*
+5. Open the **Environment Variables** dropdown and add:
+   - **Name:** `VITE_API_URL`
+   - **Value:** `https://your-backend.onrender.com/api`
+     *(Make sure this is your live Render backend URL from Part 3 with `/api` at the end, without a trailing slash!)*
+6. Click **Deploy**.
+7. Vercel will build the React Vite application in less than a minute and give you a live production URL (e.g. `https://student-management-system.vercel.app`)!
+
+---
+
+### Part 5: (Optional) Seed Sample Data on Render
+To populate your cloud MongoDB Atlas database with the demo student accounts:
+On your local machine, temporarily update `backend/.env` with your `MONGODB_URI` from MongoDB Atlas, and run:
+```bash
+cd backend
+npm run seed
+```
+This will immediately create the default admin (`admin@college.edu` / `admin123`) and 5 sample student profiles directly in your live cloud MongoDB Atlas!
+
+---
+
 ## 📡 REST API Reference
 
 ### Authentication Endpoints (`/api/auth`)
